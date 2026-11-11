@@ -597,7 +597,7 @@ void specific_radius()
   ret = lq.FetchByLonLat(options, 24.97, 60.10, 4);
 
   if (ret.size() < 10)
-    TEST_FAILED("Should find atleast 10 matches in radius 4km");
+    TEST_FAILED("Should find at least 10 matches in radius 4km");
 
   if (ret[0].name != "Harmaja")
     TEST_FAILED("Name of first match should be Harmaja");

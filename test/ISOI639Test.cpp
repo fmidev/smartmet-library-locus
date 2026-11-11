@@ -196,7 +196,7 @@ class tests : public tframe::tests
 int main(void)
 {
   cout << endl
-       << "ISO639 (languge codes) tester" << endl
+       << "ISO639 (language codes) tester" << endl
        << "=============================" << endl;
   Fmi::Database::PostgreSQLConnection::disableReconnect();
   ISO639Test::tests t;

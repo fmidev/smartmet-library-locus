@@ -533,7 +533,7 @@ Query::return_type Query::FetchByName(const QueryOptions& theOptions, const stri
       // Search all countries
 
       if (debug)
-        cout << "Do full country seach because limited search didn't return results\n";
+        cout << "Do full country search because limited search didn't return results\n";
 
       QueryOptions newoptions = theOptions;
       newoptions.SetCountries("%");

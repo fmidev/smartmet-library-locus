@@ -163,7 +163,7 @@ class Query
     eKeyword
   };
 
-  std::unique_ptr<Fmi::Database::PostgreSQLConnection> conn;  // Location database connecton
+  std::unique_ptr<Fmi::Database::PostgreSQLConnection> conn;  // Location database connection
   bool debug = false;                                         // Print debug information if true
   bool recursive_query = false;                               // Infinite recursion prevention
 
