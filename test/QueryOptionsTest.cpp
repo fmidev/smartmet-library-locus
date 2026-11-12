@@ -2,7 +2,6 @@
 #include <boost/lexical_cast.hpp>
 #include <regression/tframe.h>
 #include <iostream>
-#include <sstream>
 #include <string>
 
 using namespace std;

@@ -7,22 +7,26 @@
 #pragma once
 
 #include "ISO639.h"
-#include "QueryOptions.h"
 #include "SimpleLocation.h"
 #include <macgyver/PostgreSQLConnection.h>
 #include <macgyver/StringConversion.h>
 #include <macgyver/TypeTraits.h>
 #include <any>
+#include <cstdint>
 #include <list>
 #include <map>
 #include <memory>
 #include <optional>
 #include <pqxx/pqxx>
+#include <set>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 namespace Locus
 {
+class QueryOptions;
+
 struct MainResultColumns
 {
   int timezone = 0;

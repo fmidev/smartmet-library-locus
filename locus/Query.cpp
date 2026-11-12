@@ -5,20 +5,20 @@
 // ======================================================================
 
 #include "Query.h"
+#include "QueryOptions.h"
 #include <boost/algorithm/string.hpp>
-#include <boost/algorithm/string/case_conv.hpp>
 #include <boost/algorithm/string/classification.hpp>
 #include <boost/algorithm/string/split.hpp>
 #include <boost/lexical_cast.hpp>
 #include <boost/locale.hpp>
-#include <boost/make_shared.hpp>
 #include <fmt/format.h>
 #include <macgyver/Exception.h>
-#include <macgyver/Join.h>
 #include <macgyver/StringConversion.h>
 #include <algorithm>
-#include <cmath>
-#include <stdexcept>
+#include <cstddef>
+#include <iostream>
+#include <locale>
+#include <utility>
 
 using namespace std;
 

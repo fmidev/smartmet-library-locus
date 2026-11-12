@@ -1,7 +1,10 @@
 #include "ISO639.h"
 #include <boost/regex.hpp>
 #include <macgyver/Exception.h>
+#include <exception>
 #include <iostream>
+#include <pqxx/pqxx>
+#include <utility>
 
 Locus::ISO639::ISO639(const Fmi::Database::PostgreSQLConnection& conn,
                       const std::vector<std::string>& special_codes)

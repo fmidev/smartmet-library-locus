@@ -1,11 +1,13 @@
 #include "Query.h"
 #include "QueryOptions.h"
+#include "SimpleLocation.h"
 #include <boost/lexical_cast.hpp>
 #include <macgyver/PostgreSQLConnection.h>
 #include <regression/tframe.h>
+#include <exception>
 #include <iostream>
-#include <sstream>
 #include <string>
+#include <vector>
 
 using namespace std;
 using namespace boost;

@@ -2,9 +2,12 @@
 #include "Query.h"
 #include <macgyver/PostgreSQLConnection.h>
 #include <regression/tframe.h>
-
 #include <iostream>
+#include <memory>
+#include <optional>
 #include <sstream>
+#include <string>
+#include <vector>
 
 using namespace std;
 using namespace Locus;

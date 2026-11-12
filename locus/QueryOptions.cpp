@@ -11,7 +11,6 @@
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
 #include <sstream>
-#include <stdexcept>
 
 using std::list;
 using std::ostringstream;
