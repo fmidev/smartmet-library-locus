@@ -38,13 +38,38 @@ void hash()
 
 // ----------------------------------------------------------------------
 
+void hashvalue()
+{
+  // The same text as a keyword and as an excluded country must not collide
+  Locus::QueryOptions options1;
+  options1.SetKeywords("ski_resorts");
+  Locus::QueryOptions options2;
+  options2.SetExcludedCountries("ski_resorts");
+  if (options1.HashValue() == options2.HashValue())
+    TEST_FAILED("Keywords and excluded countries should give different hash values");
+
+  // and neither must moving a value from one list to the next one
+  Locus::QueryOptions options3;
+  options3.SetKeywords("a,b");
+  Locus::QueryOptions options4;
+  options4.SetKeywords("a");
+  options4.SetExcludedCountries("b");
+  if (options3.HashValue() == options4.HashValue())
+    TEST_FAILED("Moving a keyword to the excluded countries should change the hash value");
+
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
+
 // The actual test driver
 class tests : public tframe::tests
 {
   //! Overridden message separator
   virtual const char* error_message_prefix() const { return "\n\t"; }
   //! Main test suite
-  void test(void) { TEST(hash); }
+  void test(void) { TEST(hash);
+    TEST(hashvalue); }
 };  // class tests
 
 }  // namespace QueryOptionsTest

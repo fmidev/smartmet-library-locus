@@ -502,12 +502,19 @@ std::size_t QueryOptions::HashValue() const
     Fmi::hash_combine(hash, Fmi::hash_value(autocompletemode));
     Fmi::hash_combine(hash, Fmi::hash_value(name_type));
 
+    // The sizes separate the lists: otherwise moving a value from the end of one list
+    // to the start of the next one would not change the hash
+
+    Fmi::hash_combine(hash, Fmi::hash_value(countries.size()));
     for (const string& c : countries)
       Fmi::hash_combine(hash, Fmi::hash_value(c));
+    Fmi::hash_combine(hash, Fmi::hash_value(features.size()));
     for (const string& f : features)
       Fmi::hash_combine(hash, Fmi::hash_value(f));
+    Fmi::hash_combine(hash, Fmi::hash_value(keywords.size()));
     for (const string& k : keywords)
       Fmi::hash_combine(hash, Fmi::hash_value(k));
+    Fmi::hash_combine(hash, Fmi::hash_value(excluded_countries.size()));
     for (const string& c : excluded_countries)
       Fmi::hash_combine(hash, Fmi::hash_value(c));
 
