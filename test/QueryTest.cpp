@@ -442,6 +442,35 @@ void specific_countries()
 
 // ----------------------------------------------------------------------
 
+void country_priority()
+{
+  Query lq(DATABASE_HOST, DATABASE_USER, DATABASE_PASS, DATABASE, DATABASE_PORT);
+
+  // The order of the countries sets their priority, also for codes given in lower case
+
+  QueryOptions options;
+  options.SetSearchVariants(false);
+  options.SetResultLimit(1);
+
+  options.SetCountries("se,fi");
+  auto ret = lq.FetchByName(options, "A%");
+  if (ret.size() != 1)
+    TEST_FAILED("Should find 1 place with se,fi, not " + lexical_cast<string>(ret.size()));
+  if (ret[0].iso2 != "SE")
+    TEST_FAILED("First match for se,fi should be in SE, not in " + ret[0].iso2);
+
+  options.SetCountries("fi,se");
+  ret = lq.FetchByName(options, "A%");
+  if (ret.size() != 1)
+    TEST_FAILED("Should find 1 place with fi,se, not " + lexical_cast<string>(ret.size()));
+  if (ret[0].iso2 != "FI")
+    TEST_FAILED("First match for fi,se should be in FI, not in " + ret[0].iso2);
+
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
+
 void specific_language()
 {
   Query lq(DATABASE_HOST, DATABASE_USER, DATABASE_PASS, DATABASE, DATABASE_PORT);
@@ -815,6 +844,7 @@ class tests : public tframe::tests
     TEST(search_with_area_and_spaces);
     TEST(excluded_countries);
     TEST(specific_countries);
+    TEST(country_priority);
     TEST(specific_features);
     TEST(specific_keywords);
     TEST(specific_language);

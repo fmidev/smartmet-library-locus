@@ -1259,8 +1259,12 @@ std::string Query::buildCasePriority(const std::string& column,
     return "";
   std::string result = ", CASE " + column;
   int n = 1;
-  for (const auto& item : items)
+  for (auto item : items)
+  {
+    // The database stores the codes in upper case
+    Fmi::ascii_toupper(item);
     result += " WHEN " + conn->quote(item) + " THEN " + Fmi::to_string(n++);
+  }
   return result + " ELSE 1000 END AS " + alias;
 }
 
