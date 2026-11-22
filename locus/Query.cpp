@@ -1281,8 +1281,10 @@ std::string Query::buildResolveNameVariantSQL(
       "SELECT name,length(name) AS l, priority FROM alternate_geonames WHERE geonames_id=";
   sql += Fmi::to_string(theGeonamesId);
   sql += " AND language" + languageCodeCondition(language);
-  if (opts.GetAutoCompleteMode())
-    sql += " AND name LIKE " + conn->quote(theSearchWord);
+  // Prefer the name variant the user is typing. The match must not depend on the case just
+  // like the search itself does not, and searches by id or coordinates have no word to match.
+  if (opts.GetAutoCompleteMode() && !theSearchWord.empty())
+    sql += " AND LOWER(name) LIKE LOWER(" + conn->quote(theSearchWord) + ")";
   sql +=
       " AND historic=false AND colloquial=false ORDER BY priority ASC, preferred DESC, l ASC, name ASC LIMIT 1";
   return sql;

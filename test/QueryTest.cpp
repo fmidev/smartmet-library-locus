@@ -702,6 +702,27 @@ void search_in_autocompletemode()
   if (ret[0].name != "Ii")
     TEST_FAILED("Should find Ii first if autocomplete mode is on");
 
+  // The translated name must not depend on the case of the search word
+
+  options.SetLanguage("sv");
+  options.SetResultLimit(1);
+  for (const string word : {"Hels%", "hels%", "HELS%"})
+  {
+    ret = lq.FetchByName(options, word);
+    if (ret.size() != 1)
+      TEST_FAILED("Should find 1 result for autocomplete search " + word);
+    if (ret[0].name != "Helsingfors")
+      TEST_FAILED("Should find Helsingfors with " + word + " in Swedish, not " + ret[0].name);
+  }
+
+  // A search by id has no search word but the name must still be translated
+
+  ret = lq.FetchById(options, 658225);
+  if (ret.size() != 1)
+    TEST_FAILED("Should find 1 result for id 658225 in autocomplete mode");
+  if (ret[0].name != "Helsingfors")
+    TEST_FAILED("Should find Helsingfors with id 658225 in Swedish, not " + ret[0].name);
+
   TEST_PASSED();
 }
 
