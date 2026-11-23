@@ -26,6 +26,13 @@ class ISO639
   };
 
   ISO639() = default;
+
+  // The 639-1 and 639-2 maps point to the entries of the 639-3 map of the same object
+  ISO639(const ISO639& other);
+  ISO639& operator=(const ISO639& other);
+  ISO639(ISO639&& other) = default;
+  ISO639& operator=(ISO639&& other) = default;
+
   ISO639(const Fmi::Database::PostgreSQLConnection& conn,
          const std::vector<std::string>& special_codes = std::vector<std::string>());
 
@@ -40,6 +47,8 @@ class ISO639
   std::map<std::string, const Entry*> iso639_1_map;
   std::map<std::string, const Entry*> iso639_2_map;
   std::map<std::string, Entry> iso639_3_map;
+
+  void rebuild_pointers(const ISO639& other);
 };
 
 std::ostream& operator<<(std::ostream& os, const ISO639::Entry& entry);

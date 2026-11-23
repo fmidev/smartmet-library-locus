@@ -48,6 +48,33 @@ Locus::ISO639::ISO639(const Fmi::Database::PostgreSQLConnection& conn,
   }
 }
 
+Locus::ISO639::ISO639(const Locus::ISO639& other) : iso639_3_map(other.iso639_3_map)
+{
+  rebuild_pointers(other);
+}
+
+Locus::ISO639& Locus::ISO639::operator=(const Locus::ISO639& other)
+{
+  if (this != &other)
+  {
+    iso639_3_map = other.iso639_3_map;
+    rebuild_pointers(other);
+  }
+  return *this;
+}
+
+// Make the 639-1 and 639-2 maps point to the entries of this object instead of the other one
+
+void Locus::ISO639::rebuild_pointers(const Locus::ISO639& other)
+{
+  iso639_1_map.clear();
+  iso639_2_map.clear();
+  for (const auto& item : other.iso639_1_map)
+    iso639_1_map.emplace(item.first, &iso639_3_map.at(item.second->iso639_3));
+  for (const auto& item : other.iso639_2_map)
+    iso639_2_map.emplace(item.first, &iso639_3_map.at(item.second->iso639_3));
+}
+
 void Locus::ISO639::add(const Locus::ISO639::Entry& entry)
 {
   const boost::regex r_c2("[a-z][a-z]");

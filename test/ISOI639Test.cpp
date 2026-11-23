@@ -98,6 +98,42 @@ void search_by_iso_639_1_name()
   TEST_PASSED();
 }
 
+// A copy must not refer to the entries of the object it was copied from
+
+void copy_is_independent()
+{
+  ISO639 original;
+  original.add({std::string("fi"), std::string("fin"), "fin", "Finnish"});
+
+  ISO639 copy = original;
+
+  // Replace the contents of the original object
+  ISO639 other;
+  other.add({std::string("sv"), std::string("swe"), "swe", "Swedish"});
+  original = other;
+
+  std::optional<ISO639::Entry> entry = copy.get("fi");
+  if (!entry)
+    TEST_FAILED("Did not find language code 'fi' from the copy");
+  if (entry->iso639_3 != "fin" || entry->name != "Finnish")
+    TEST_FAILED("Got ISO 639-3 code '" + entry->iso639_3 + "' named '" + entry->name +
+                "' from the copy ('fin' named 'Finnish' expected)");
+
+  // And the same for an assigned object
+  ISO639 assigned;
+  assigned = copy;
+  copy = other;
+
+  entry = assigned.get("fi");
+  if (!entry)
+    TEST_FAILED("Did not find language code 'fi' from the assigned object");
+  if (entry->iso639_3 != "fin" || entry->name != "Finnish")
+    TEST_FAILED("Got ISO 639-3 code '" + entry->iso639_3 + "' named '" + entry->name +
+                "' from the assigned object ('fin' named 'Finnish' expected)");
+
+  TEST_PASSED();
+}
+
 void load_from_geonames_and_search()
 {
   Query lq(DATABASE_HOST, DATABASE_USER, DATABASE_PASS, DATABASE, DATABASE_PORT);
@@ -190,6 +226,7 @@ class tests : public tframe::tests
   void test(void)
   {
     TEST(search_by_iso_639_1_name);
+    TEST(copy_is_independent);
     TEST(load_from_geonames_and_search);
   }
 };
