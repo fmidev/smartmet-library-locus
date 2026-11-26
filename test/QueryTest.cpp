@@ -232,6 +232,23 @@ void search_with_area()
 
 // ----------------------------------------------------------------------
 
+void country_name_fallback()
+{
+  // Bermuda has no Finnish name, the name in the countries table is used then
+  Query lq(DATABASE_HOST, DATABASE_USER, DATABASE_PASS, DATABASE, DATABASE_PORT);
+  QueryOptions options;
+  options.SetCountries("all");
+  options.SetLanguage("fi");
+  auto ret = lq.FetchById(options, 3573197);
+  if (ret.size() != 1)
+    TEST_FAILED("Should find 1 location for id 3573197, not " + lexical_cast<string>(ret.size()));
+  if (ret[0].country != "Bermuda")
+    TEST_FAILED("Country of Hamilton should be Bermuda, not '" + ret[0].country + "'");
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
+
 void excluded_countries()
 {
   Query lq(DATABASE_HOST, DATABASE_USER, DATABASE_PASS, DATABASE, DATABASE_PORT);
@@ -863,6 +880,7 @@ class tests : public tframe::tests
     TEST(utf8_region_search);
     TEST(search_with_area);
     TEST(search_with_area_and_spaces);
+    TEST(country_name_fallback);
     TEST(excluded_countries);
     TEST(specific_countries);
     TEST(country_priority);

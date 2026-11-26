@@ -880,14 +880,14 @@ try
     res = conn->executeNonTransaction(sqlStmt2);
     for (const auto& row : res)
     {
-      if (row.size() < 1)
+      if (row.size() < 2 || row[0].is_null() || row[1].is_null())
         continue;  // Skip rows that do not have the expected columns
       const auto iso2 = row[0].as<std::string>();
       const auto name = row[1].as<std::string>();
       auto it = country_names.find(iso2);
       if (it == country_names.end() and !name.empty())
       {
-        country_names[iso2] = iso2;  // Use iso2 as name if no other name found
+        country_names[iso2] = name;  // Use the name in the countries table if no other found
       }
     }
   }
