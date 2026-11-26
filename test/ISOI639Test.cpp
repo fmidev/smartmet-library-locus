@@ -134,6 +134,38 @@ void copy_is_independent()
   TEST_PASSED();
 }
 
+void failed_add_changes_nothing()
+{
+  ISO639 iso;
+  iso.add({std::string("fi"), std::string("fin"), "fin", "Finnish"});
+
+  // An invalid 639-1 code, then a duplicate one
+  for (const std::string code : {"f1", "fi"})
+  {
+    try
+    {
+      iso.add({code, std::string("abc"), "abc", "Test"});
+      TEST_FAILED("Adding ISO 639-1 code '" + code + "' should have failed");
+    }
+    catch (const tframe::failed&)
+    {
+      throw;
+    }
+    catch (...)
+    {
+    }
+    if (iso.get("abc"))
+      TEST_FAILED("A failed add with ISO 639-1 code '" + code + "' left code 'abc' behind");
+  }
+
+  // The entry can then be added with valid codes
+  iso.add({std::string("ab"), std::string("abc"), "abc", "Test"});
+  if (!iso.get("ab") || iso.get("ab")->iso639_3 != "abc")
+    TEST_FAILED("Did not find language code 'ab' after a valid add");
+
+  TEST_PASSED();
+}
+
 void load_from_geonames_and_search()
 {
   Query lq(DATABASE_HOST, DATABASE_USER, DATABASE_PASS, DATABASE, DATABASE_PORT);
@@ -227,6 +259,7 @@ class tests : public tframe::tests
   {
     TEST(search_by_iso_639_1_name);
     TEST(copy_is_independent);
+    TEST(failed_add_changes_nothing);
     TEST(load_from_geonames_and_search);
   }
 };

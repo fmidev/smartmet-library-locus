@@ -77,6 +77,8 @@ void Locus::ISO639::rebuild_pointers(const Locus::ISO639& other)
 
 void Locus::ISO639::add(const Locus::ISO639::Entry& entry)
 {
+  // Check everything before changing anything, so that a failed add leaves no partial entry
+
   const boost::regex r_c2("[a-z][a-z]");
   const boost::regex r_c3("[a-z][a-z][a-z]");
   if (!boost::regex_match(entry.iso639_3, r_c3))
@@ -84,37 +86,41 @@ void Locus::ISO639::add(const Locus::ISO639::Entry& entry)
     throw Fmi::Exception(BCP, "Invalid ISO 639-3 language code " + entry.iso639_3);
   }
 
-  auto i3 = iso639_3_map.emplace(entry.iso639_3, entry);
-  if (!i3.second)
+  if (iso639_3_map.count(entry.iso639_3) > 0)
   {
     throw Fmi::Exception(BCP, "Duplicate ISO 639-3 language code " + entry.iso639_3);
   }
-  const Locus::ISO639::Entry* current = &i3.first->second;
+
   if (entry.iso639_1)
   {
     if (!boost::regex_match(*entry.iso639_1, r_c2))
     {
       throw Fmi::Exception(BCP, "Invalid ISO 639-1 language code " + *entry.iso639_1);
     }
-    auto i1 = iso639_1_map.emplace(*entry.iso639_1, current);
-    if (!i1.second)
+    if (iso639_1_map.count(*entry.iso639_1) > 0)
     {
       throw Fmi::Exception(BCP, "Duplicate ISO 639-1 language code " + *entry.iso639_1);
     }
   }
 
-  if (entry.iso639_2 && (*entry.iso639_2 != entry.iso639_3))
+  const bool add_639_2 = (entry.iso639_2 && (*entry.iso639_2 != entry.iso639_3));
+  if (add_639_2)
   {
     if (!boost::regex_match(*entry.iso639_2, r_c3))
     {
       throw Fmi::Exception(BCP, "Invalid ISO 639-2 language code " + *entry.iso639_2);
     }
-    auto i2 = iso639_2_map.emplace(*entry.iso639_2, current);
-    if (!i2.second)
+    if (iso639_2_map.count(*entry.iso639_2) > 0)
     {
       throw Fmi::Exception(BCP, "Duplicate ISO 639-2 language code " + *entry.iso639_2);
     }
   }
+
+  const Locus::ISO639::Entry* current = &iso639_3_map.emplace(entry.iso639_3, entry).first->second;
+  if (entry.iso639_1)
+    iso639_1_map.emplace(*entry.iso639_1, current);
+  if (add_639_2)
+    iso639_2_map.emplace(*entry.iso639_2, current);
 }
 
 void Locus::ISO639::add_special_code(const std::string& code)
