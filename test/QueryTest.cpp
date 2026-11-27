@@ -272,13 +272,13 @@ void admin1_of_foreign_places()
   if (ret.size() != 1 || ret[0].admin != "Helsinki")
     TEST_FAILED("Area of Kumpula should be Helsinki");
 
-  // Finnish places without a municipality get the admin1 region
+  // Finnish places without a municipality get no area either (the admin1 rows are the old
+  // provinces in English only)
   ret = lq.FetchById(options, -16777431);
   if (ret.size() != 1)
     TEST_FAILED("Should find 1 location for id -16777431, not " + lexical_cast<string>(ret.size()));
-  if (ret[0].admin != "Southern Finland Province")
-    TEST_FAILED("Area of Kaakon Golf should be Southern Finland Province, not '" + ret[0].admin +
-                "'");
+  if (!ret[0].admin.empty())
+    TEST_FAILED("Area of Kaakon Golf should be empty, not '" + ret[0].admin + "'");
   TEST_PASSED();
 }
 
