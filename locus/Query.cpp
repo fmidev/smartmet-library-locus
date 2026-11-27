@@ -26,6 +26,10 @@ namespace
 {
 constexpr const char* CLIENT_ENCODING = "UTF8";
 
+// The home country: its places have municipalities, and only its places get the admin1 region
+// as the area when the municipality is unknown. Elsewhere the country is the more useful area.
+const std::string home_country_iso2 = "FI";
+
 // ----------------------------------------------------------------------
 /*!
  * \brief Default locale
@@ -1132,8 +1136,9 @@ std::optional<SimpleLocation> Query::buildSingleLocation(
       description = pos->second;
   }
 
-  // Resolve administrative area name. Foreign places have municipality 0 (or one with no
-  // name), the admin1 region is used for them.
+  // Resolve administrative area name. Places in the home country (Finland, the country of the
+  // municipalities table) without a known municipality (id 0 or no name) get their admin1
+  // region. Foreign places get no area, callers then show the country instead.
   string administrative;
   if (!(*row)[cols.municipalities_id].is_null())
   {
@@ -1141,7 +1146,7 @@ std::optional<SimpleLocation> Query::buildSingleLocation(
     if (pos != municipality_cache.end())
       administrative = pos->second;
   }
-  if (administrative.empty() && !(*row)[cols.admin1].is_null())
+  if (administrative.empty() && iso2 == home_country_iso2 && !(*row)[cols.admin1].is_null())
   {
     if (const auto admin1 = (*row)[cols.admin1].as<string>(); !admin1.empty())
     {

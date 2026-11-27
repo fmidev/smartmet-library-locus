@@ -251,7 +251,7 @@ void country_name_fallback()
 
 void admin1_of_foreign_places()
 {
-  // Foreign places have no municipality (municipalities_id 0), the admin1 region is used
+  // Places outside Finland get no area, callers show the country instead
   Query lq(DATABASE_HOST, DATABASE_USER, DATABASE_PASS, DATABASE, DATABASE_PORT);
   QueryOptions options;
   options.SetCountries("all");
@@ -259,13 +259,26 @@ void admin1_of_foreign_places()
   auto ret = lq.FetchById(options, 2935022);
   if (ret.size() != 1)
     TEST_FAILED("Should find 1 location for id 2935022, not " + lexical_cast<string>(ret.size()));
-  if (ret[0].admin != "Saxony")
-    TEST_FAILED("Area of Dresden should be Saxony, not '" + ret[0].admin + "'");
+  if (!ret[0].admin.empty())
+    TEST_FAILED("Area of Dresden should be empty, not '" + ret[0].admin + "'");
 
-  // Finnish places still get the municipality
+  options.SetLanguage("fi");
+  ret = lq.FetchById(options, 2673730);
+  if (ret.size() != 1 || !ret[0].admin.empty())
+    TEST_FAILED("Area of Tukholma should be empty");
+
+  // Finnish places get the municipality
   ret = lq.FetchByName(options, "Kumpula,Helsinki");
   if (ret.size() != 1 || ret[0].admin != "Helsinki")
     TEST_FAILED("Area of Kumpula should be Helsinki");
+
+  // Finnish places without a municipality get the admin1 region
+  ret = lq.FetchById(options, -16777431);
+  if (ret.size() != 1)
+    TEST_FAILED("Should find 1 location for id -16777431, not " + lexical_cast<string>(ret.size()));
+  if (ret[0].admin != "Southern Finland Province")
+    TEST_FAILED("Area of Kaakon Golf should be Southern Finland Province, not '" + ret[0].admin +
+                "'");
   TEST_PASSED();
 }
 

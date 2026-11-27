@@ -87,8 +87,9 @@ cache key. The older string `Hash()` is deprecated.
    word is the first part. With exactly two parts the results are filtered by the second
    one: `Helsinki, Suomi` searches for `Helsinki`, and then keeps only the results whose
    country name or administrative area is `Suomi`, compared in lower case. The country and
-   area names are in the result language. The administrative area is the municipality, or
-   the admin1 region (for example `Saxony`) for places without a municipality. With three or
+   area names are in the result language. The administrative area is the municipality. Finnish
+   places without a municipality get the (English) admin1 region instead, for example
+   `Southern Finland Province`; places in other countries get no area. With three or
    more parts nothing is filtered: `Kumpula, Helsinki, Suomi` returns every `Kumpula`.
 2. The search word is used as a SQL `LIKE` pattern, compared in lower case. `%` and `_`
    are therefore wildcards: `Hel%` matches every name starting with `Hel`.
