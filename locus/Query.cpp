@@ -977,9 +977,9 @@ std::map<std::string, std::string> Query::getAdministrativeNames(
   std::map<std::string, std::string> admin_names;
 
   const std::optional<int> opt_admin1_col = find_column(theR, "admin1");
-  const std::optional<int> opt_country_col = find_column(theR, "country_iso2");
+  const std::optional<int> opt_country_col = find_column(theR, "iso2");
   if (!opt_admin1_col || !opt_country_col)
-    return admin_names;  // No admin1 or country_iso2 columns found
+    return admin_names;  // No admin1 or iso2 columns found
 
   const int admin1_col = *opt_admin1_col;
   const int country_col = *opt_country_col;
@@ -1017,7 +1017,8 @@ std::map<std::string, std::string> Query::getAdministrativeNames(
     {
       if (row.size() < 2 || row[0].is_null() || row[1].is_null())
         continue;  // Skip rows that do not have the expected columns or id or their values are NULL
-      const auto code = row[0].as<std::string>();
+      // The code is character(10), i.e. padded with spaces
+      const auto code = boost::algorithm::trim_copy(row[0].as<std::string>());
       const auto name = row[1].as<std::string>();
       if (!name.empty())
       {
@@ -1131,7 +1132,8 @@ std::optional<SimpleLocation> Query::buildSingleLocation(
       description = pos->second;
   }
 
-  // Resolve administrative area name
+  // Resolve administrative area name. Foreign places have municipality 0 (or one with no
+  // name), the admin1 region is used for them.
   string administrative;
   if (!(*row)[cols.municipalities_id].is_null())
   {
@@ -1139,11 +1141,14 @@ std::optional<SimpleLocation> Query::buildSingleLocation(
     if (pos != municipality_cache.end())
       administrative = pos->second;
   }
-  else if (const auto admin1 = (*row)[cols.admin1].as<string>(); !admin1.empty())
+  if (administrative.empty() && !(*row)[cols.admin1].is_null())
   {
-    const auto pos = admin_cache.find(iso2 + "." + admin1);
-    if (pos != admin_cache.end())
-      administrative = pos->second;
+    if (const auto admin1 = (*row)[cols.admin1].as<string>(); !admin1.empty())
+    {
+      const auto pos = admin_cache.find(iso2 + "." + admin1);
+      if (pos != admin_cache.end())
+        administrative = pos->second;
+    }
   }
 
   if (!theArea.empty())

@@ -249,6 +249,28 @@ void country_name_fallback()
 
 // ----------------------------------------------------------------------
 
+void admin1_of_foreign_places()
+{
+  // Foreign places have no municipality (municipalities_id 0), the admin1 region is used
+  Query lq(DATABASE_HOST, DATABASE_USER, DATABASE_PASS, DATABASE, DATABASE_PORT);
+  QueryOptions options;
+  options.SetCountries("all");
+  options.SetLanguage("en");
+  auto ret = lq.FetchById(options, 2935022);
+  if (ret.size() != 1)
+    TEST_FAILED("Should find 1 location for id 2935022, not " + lexical_cast<string>(ret.size()));
+  if (ret[0].admin != "Saxony")
+    TEST_FAILED("Area of Dresden should be Saxony, not '" + ret[0].admin + "'");
+
+  // Finnish places still get the municipality
+  ret = lq.FetchByName(options, "Kumpula,Helsinki");
+  if (ret.size() != 1 || ret[0].admin != "Helsinki")
+    TEST_FAILED("Area of Kumpula should be Helsinki");
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
+
 void excluded_countries()
 {
   Query lq(DATABASE_HOST, DATABASE_USER, DATABASE_PASS, DATABASE, DATABASE_PORT);
@@ -881,6 +903,7 @@ class tests : public tframe::tests
     TEST(search_with_area);
     TEST(search_with_area_and_spaces);
     TEST(country_name_fallback);
+    TEST(admin1_of_foreign_places);
     TEST(excluded_countries);
     TEST(specific_countries);
     TEST(country_priority);
