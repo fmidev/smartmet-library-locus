@@ -83,9 +83,13 @@ cache key. The older string `Hash()` is deprecated.
 
 ## 4. How a name search works
 
-1. The name is split at the first comma, and spaces around the parts are removed:
-   `Helsinki, Suomi` searches for `Helsinki`, and then keeps only the results whose
-   country name or administrative area is `Suomi`, compared in lower case. The country and area names are in the result language.
+1. The name is split at every comma, and spaces around the parts are removed. The search
+   word is the first part. With exactly two parts the results are filtered by the second
+   one: `Helsinki, Suomi` searches for `Helsinki`, and then keeps only the results whose
+   country name or administrative area is `Suomi`, compared in lower case. The country and
+   area names are in the result language. The administrative area is the municipality, or
+   the admin1 region (for example `Saxony`) for places without a municipality. With three or
+   more parts nothing is filtered: `Kumpula, Helsinki, Suomi` returns every `Kumpula`.
 2. The search word is used as a SQL `LIKE` pattern, compared in lower case. `%` and `_`
    are therefore wildcards: `Hel%` matches every name starting with `Hel`.
 3. With `SetSearchVariants(true)`, the query is the union of a match on the main name and a
