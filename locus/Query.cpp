@@ -538,7 +538,15 @@ Query::return_type Query::FetchByName(const QueryOptions& theOptions, const stri
       QueryOptions newoptions = theOptions;
       newoptions.SetCountries("%");
       recursive_query = true;
-      locations = FetchByName(newoptions, theName);
+      try
+      {
+        locations = FetchByName(newoptions, theName);
+      }
+      catch (...)
+      {
+        recursive_query = false;
+        throw;
+      }
       recursive_query = false;
     }
 
