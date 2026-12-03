@@ -3,7 +3,7 @@
 %define SPECNAME smartmet-library-%{DIRNAME}
 Summary: locus library
 Name: %{SPECNAME}
-Version: 26.12.2
+Version: 26.12.3
 Release: 1%{?dist}.fmi
 License: MIT
 Group: Development/Libraries
@@ -28,12 +28,12 @@ BuildRequires: make
 BuildRequires: postgresql15-devel
 BuildRequires: %{smartmet_fmt_devel}
 BuildRequires: rpm-build
-BuildRequires: smartmet-library-macgyver-devel >= 26.12.2
+BuildRequires: smartmet-library-macgyver-devel >= 26.12.3
 Requires: %{smartmet_boost}-locale
 Requires: %{smartmet_boost}-regex
 Requires: %{smartmet_boost}-system
 Requires: %{smartmet_boost}-thread
-Requires: smartmet-library-macgyver >= 26.12.2
+Requires: smartmet-library-macgyver >= 26.12.3
 %if 0%{?rhel} && 0%{rhel} == 8
 Requires: libpqxx >= 1:7.7.0, libpqxx < 1:7.8.0
 BuildRequires: libpqxx-devel >= 1:7.7.0, libpqxx-devel < 1:7.8.0
@@ -60,7 +60,7 @@ BuildRequires: libpqxx-devel
 #TestRequires: gcc-c++
 #TestRequires: make
 #TestRequires: postgresql15-libs
-#TestRequires: smartmet-library-macgyver-devel >= 26.12.2
+#TestRequires: smartmet-library-macgyver-devel >= 26.12.3
 #TestRequires: smartmet-library-regression
 #TestRequires: smartmet-test-db >= 26.2.17
 Provides: %{SPECNAME}
@@ -101,13 +101,16 @@ Obsoletes: libsmartmet-locus-devel  < 16.12.20
 %description -n %{SPECNAME}-devel
 FMI Locus library development files
 Requires: %{SPECNAME} = %version-%release
-Requires: smartmet-library-macgyver-devel >= 26.12.2
+Requires: smartmet-library-macgyver-devel >= 26.12.3
 
 %files -n %{SPECNAME}-devel
 %defattr(0664,root,root,0775)
 %{_includedir}/smartmet/%{DIRNAME}
 
 %changelog
+* Thu Dec 3 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.3-1.fmi
+- Repackaged due to the ABI change of the date library in macgyver
+
 * Wed Dec 02 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.2-1.fmi
 - A copy of ISO639 no longer points to the data of the original object, and a failed
   ISO639::add leaves nothing behind
