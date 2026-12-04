@@ -96,6 +96,7 @@ Summary: FMI Locus library development files
 Provides: %{SPECNAME}-devel
 Requires: %{SPECNAME}
 Requires: libpqxx-devel
+Requires: smartmet-library-macgyver-devel
 Obsoletes: libsmartmet-locus-devel  < 16.12.20
 
 %description -n %{SPECNAME}-devel
